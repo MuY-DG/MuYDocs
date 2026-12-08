@@ -1,0 +1,77 @@
+---
+title: 全文检索与 AI 就绪
+description: 介绍 ⌘K 瞬时搜索的工作机制，以及 Copy for AI、原始 Markdown 接口和 /llms.txt 的设计。
+section: product-tech
+group: architecture
+order: 2
+badge: Core
+icon: spark
+---
+
+## ⌘K 瞬时搜索
+
+无需额外搭建 Algolia 或独立搜索引擎，服务端在布局层（`app/docs/layout.tsx`）自动提取所有文档的标题、描述、章节标题与正文摘要，通过轻量 JSON 传递给 `SearchDialog`。
+
+### 匹配与排序权重
+
+搜索结果按相关度实时打分，并同时支持直达文档页或精确跳转到页面内的某一个章节：
+
+<TokenTable
+  columns={["匹配维度", "权重分值", "跳转目标"]}
+  rows={[
+    {
+      token: "文档标题完全匹配",
+      value: "+120",
+      usage: "直接跳转至对应文档页顶部。",
+    },
+    {
+      token: "文档标题包含关键词",
+      value: "+80",
+      usage: "直接跳转至对应文档页顶部。",
+    },
+    {
+      token: "页内 H2 / H3 章节标题匹配",
+      value: "+65",
+      usage: "渲染为 # 章节结果项，回车直接定位到 #anchor。",
+    },
+    {
+      token: "页面摘要 / 所属分区 / 正文匹配",
+      value: "+45 / +25 / +20",
+      usage: "自动截取关键词附近的正文上下文作为预览摘要。",
+    },
+  ]}
+/>
+
+### 快捷键支持
+
+- `⌘K` / `Ctrl+K`：任意页面随时呼出或关闭搜索弹窗
+- `↑` / `↓`：在候选结果间快速移动
+- `Enter`：跳转至高亮结果
+- `Esc`：关闭搜索框
+
+## 面向 AI 的文档消费（Copy for AI & llms.txt）
+
+现代技术文档不仅给人读，也高频被 Claude、Cursor、Codex 等编码智能体读取。本框架参考 `boardui.com` 内置了三套 AI 友好能力：
+
+<CardGrid cols={2}>
+  <FeatureCard
+    icon="spark"
+    title="分体式复制按钮"
+    description="每个文档页右上角提供一键复制纯净 Markdown，下拉菜单支持附带提示词的「复制给 AI」模式。"
+  />
+  <FeatureCard
+    icon="book"
+    title="静态原始接口与 llms.txt"
+    description="访问 /llms.txt 获取全站目录索引，访问 /api/raw/[slug] 直接拉取无 HTML 噪音的 Markdown 原文。"
+  />
+</CardGrid>
+
+你可以用 `curl` 直接验证静态生成的索引与原文接口：
+
+```bash
+curl -s http://localhost:3000/llms.txt
+```
+
+```bash
+curl -s http://localhost:3000/api/raw/getting-started
+```

@@ -1,0 +1,75 @@
+---
+title: 站点与导航配置参考
+description: 通过 config/site.ts 集中定制品牌标识、版本号、侧边栏大分区顺序与二级分组名称。
+section: product-tech
+group: api
+order: 3
+icon: settings
+---
+
+## 核心配置文件
+
+所有全局站点元数据与导航排序集中在 `config/site.ts` 中维护，修改后侧边栏、面包屑、页面 `<title>` 与 `/llms.txt` 会同步更新：
+
+```ts title="config/site.ts"
+export const siteConfig = {
+  name: "BoardDocs",
+  tagline: "技术文档与设计系统规范框架",
+  description: "基于 Next.js App Router、Tailwind CSS v4 与 BoardUI 语义化设计系统构建。",
+  defaultSlug: "getting-started",
+  version: "v1.0",
+  githubUrl: "https://github.com/BoardUI/boardui",
+  sections: [
+    { id: "getting-started", label: "快速入门" },
+    { id: "product-tech", label: "产品与技术文档" },
+    { id: "design-system", label: "设计系统规范" },
+  ],
+  groupLabels: {
+    architecture: "系统架构",
+    api: "接口与配置",
+    foundations: "设计基础",
+    guidelines: "使用规范",
+  },
+} as const;
+```
+
+## 字段参考
+
+<TokenTable
+  columns={["配置项", "类型", "说明"]}
+  rows={[
+    {
+      token: "name",
+      value: "string",
+      usage: "左上角侧边栏品牌名、面包屑根节点以及浏览器标签页后缀。",
+    },
+    {
+      token: "defaultSlug",
+      value: "string",
+      usage: "访问根路径 / 时自动重定向到的默认文档 slug。",
+    },
+    {
+      token: "version",
+      value: "string",
+      usage: "侧边栏品牌右侧展示的版本号胶囊（如 v1.0、v2.4）。",
+    },
+    {
+      token: "sections",
+      value: "NavSectionConfig[]",
+      usage: "定义左侧导航大分区显示顺序与中文标题，可设 defaultCollapsed: true 默认折叠。",
+    },
+    {
+      token: "groupLabels",
+      value: "Record<string, string>",
+      usage: "将文档 Frontmatter 中的 group key 映射为侧边栏二级树形分组标题。",
+    },
+  ]}
+/>
+
+## 扩展建议
+
+如果你的团队文档后续需要演进，可以按需在当前架构上平滑叠加：
+
+- **多版本 / 多语言路由**：在 `content/docs/` 下按 `zh-hans/`、`en/` 分目录，并将路由升级为 `app/[locale]/docs/[...slug]`。
+- **OpenAPI 自动文档**：编写一个 MDX 组件读取本地 `openapi.json`，配合现有 `TokenTable` 与 `CodeTabs` 即可渲染 REST 接口文档。
+- **品牌主色一键换肤**：在 `styles/theme.css` 的 `--color-accent-50` 到 `--color-accent-950` 覆盖色阶，全站交互焦点、徽章与图标色即刻统一切换。

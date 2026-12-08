@@ -1,0 +1,114 @@
+---
+title: MDX 编写与内置组件
+description: 覆盖技术文档、API 参考和设计规范所需的全部 Markdown 语法与定制 MDX 积木。
+section: getting-started
+order: 3
+icon: code
+---
+
+## 标准 Markdown 与 GFM
+
+框架内置 `remark-gfm`，开箱支持表格、删除线、任务列表、引用块与自动标题锚点（鼠标悬停在 `##` / `###` 标题上会浮现锚点链接图标）。
+
+> 优秀的技术文档应当像优秀的产品界面一样：信息层级清晰、重点一眼可见、代码示例可直接复制运行。
+
+| 能力 | 实现方式 | 运行位置 |
+| --- | --- | --- |
+| 语法解析 | `@mdx-js/mdx` + `remark-gfm` | 服务端 / 构建期 |
+| 标题锚点 | `lib/slug.ts` 共享中文安全 Slugger | 构建期与 TOC 1:1 对齐 |
+| 代码高亮 | `prism-react-renderer`（BoardUI 专属语义配色 + `motion` 逐行淡入） | 明暗模式自动适配 |
+| 交互搜索 | 构建期静态提取标题与正文摘要 | 客户端瞬时响应 |
+
+## 代码块与文件标签
+
+普通多行代码块支持在围栏语言后通过 `title="..."` 指定文件路径，会自动渲染 BoardUI 风格的紫色文件 Chip 标签：
+
+```tsx title="components/example/greeting.tsx"
+export function Greeting({ name }: { name: string }) {
+  return (
+    <div className="rounded-2xl bg-background-secondary-default p-4">
+      <p className="text-body-semibold text-text-primary">Hello, {name}</p>
+    </div>
+  );
+}
+```
+
+如果围栏语言为 `bash` / `sh` 且仅包含单行命令（不带 `title`），会自动渲染为紧凑的终端命令条样式：
+
+```bash
+npx boardui@latest add command-palette --yes
+```
+
+需要提供多语言或多包管理器对照时，使用 `<CodeTabs />`：
+
+<CodeTabs
+  items={[
+    {
+      label: "TypeScript",
+      lang: "ts",
+      code: `export async function fetchSpec(id: string) {\n  const res = await fetch(\`/api/specs/\${id}\`);\n  return res.json();\n}`,
+    },
+    {
+      label: "cURL",
+      lang: "bash",
+      code: `curl -s https://api.example.com/v1/specs/tokens \\\n  -H "Authorization: Bearer $API_TOKEN"`,
+    },
+    {
+      label: "JSON 响应",
+      lang: "json",
+      code: `{\n  "id": "tokens",\n  "version": "1.0.0",\n  "status": "published"\n}`,
+    },
+  ]}
+/>
+
+## 提示框（Callout）
+
+支持 `info`、`tip`、`warning`、`danger` 四种语义类型，图标槽位自动映射到 BoardUI 的语义状态色 Token：
+
+<Callout type="info" title="架构提示">
+  所有文档页均默认以静态预渲染（SSG）方式输出，部署到 Vercel、Cloudflare Pages 或任意 Node 服务都具备极低的 TTFB。
+</Callout>
+
+<Callout type="warning" title="关于暗黑模式类名">
+  编写自定义 MDX 组件时，优先使用 `bg-background-primary-default`、`text-text-secondary` 等语义类，避免硬编码 `bg-white` 或 `text-gray-600`。
+</Callout>
+
+## 参数与规范表（TokenTable）
+
+除原生 Markdown 表格外，也可以使用 `<TokenTable />` 渲染更规整的等宽 Token / API 字段说明表：
+
+<TokenTable
+  columns={["Frontmatter 字段", "类型", "作用说明"]}
+  rows={[
+    {
+      token: "title",
+      value: "string (必填)",
+      usage: "页面主标题，同时用于侧边栏、面包屑、HTML <title> 与搜索结果。",
+    },
+    {
+      token: "description",
+      value: "string",
+      usage: "副标题摘要，用于页头展示、SEO Meta 描述与 llms.txt 索引。",
+    },
+    {
+      token: "section",
+      value: "string",
+      usage: "所属侧边栏大分区 ID，顺序由 config/site.ts 的 sections 数组决定。",
+    },
+    {
+      token: "group",
+      value: "string",
+      usage: "可选二级分组 Key，启用后自动以弯曲 SVG 树形连接线归组展示。",
+    },
+    {
+      token: "order",
+      value: "number",
+      usage: "分区内排序权重，数值越小越靠前，同时决定底部上一页 / 下一页顺序。",
+    },
+    {
+      token: "badge",
+      value: "string",
+      usage: "显示在侧边栏和标题旁的小徽章，如 New、Core、Beta。",
+    },
+  ]}
+/>

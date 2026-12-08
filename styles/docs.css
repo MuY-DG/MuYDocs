@@ -1,0 +1,79 @@
+/* ---------------------------------------------------------------------------
+ * 1:1 BoardUI docs styling layered on official theme.css + typography.css.
+ * --------------------------------------------------------------------------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Exact boardui.com zh-Hans font stack & strict CJK line-breaking */
+html[lang="zh-Hans"] {
+  --font-sans: var(--font-site-chinese), var(--font-inter), sans-serif;
+  line-break: strict;
+}
+
+/* Guarantee 1:1 equal-width alignment for ASCII/Unicode box-drawing trees
+ * (`├ │ ─ └`) by using a single monospace font with full U+2500-257F coverage
+ * so the browser never falls back to a proportional CJK font. */
+.docs-ascii-tree {
+  font-family:
+    "Menlo", "Monaco", "Cascadia Mono", "Consolas", "Liberation Mono",
+    "DejaVu Sans Mono", monospace !important;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+.docs-ascii-tree code,
+.docs-ascii-tree span {
+  font-family: inherit !important;
+  line-height: 1.45 !important;
+}
+
+/* Subtle thin scrollbars matching boardui.com */
+.docs-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-button-default) transparent;
+}
+
+.docs-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.docs-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.docs-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--color-border-button-default);
+  border-radius: 9999px;
+}
+
+/* Exact boardui.com code container surface shadow */
+.docs-code-surface {
+  box-shadow:
+    0px 2px 0px 0px rgba(0, 0, 0, 0.03),
+    0px 1px 2px 0px rgba(0, 0, 0, 0.05),
+    0px 6px 10px 0px rgba(0, 0, 0, 0.02);
+}
+
+.dark .docs-code-surface {
+  box-shadow:
+    0px 1px 0px 0px rgba(255, 255, 255, 0.04) inset,
+    0px 2px 6px 0px rgba(0, 0, 0, 0.25);
+}
+
+/* Component-detail container border softening (exact boardui.com rule) */
+.docs-article :where(div, section, article, table).border-border-button-default {
+  border-color: var(--color-border-button-default);
+}
+
+.dark .docs-article :where(div, section, article, table).border-border-button-default {
+  border-color: var(--color-separator-border);
+}
+
+/* When both left sidebar and right TOC are collapsed, center card showcases
+ * cleanly inside the wider reading column instead of pinning them left. */
+main[data-both-collapsed="true"] .docs-card-block {
+  margin-inline: auto;
+}

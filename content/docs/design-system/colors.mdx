@@ -1,0 +1,127 @@
+---
+title: 颜色与语义 Token
+description: BoardUI 采用「原语色阶 → 语义变量 → 工具类」三层色彩架构，明暗模式通过语义变量自动翻转。
+section: design-system
+group: foundations
+order: 1
+badge: Core
+icon: palette
+---
+
+## 三层色彩架构
+
+在 `styles/theme.css` 中，颜色被严格拆分为三层职责：
+
+1. **原语色阶（Primitives）**：如 `--color-neutral-100`、`--color-neutral-925`、`--color-blue-500`。仅在主题文件中定义，**不在业务组件里直接写死**。
+2. **语义变量（Semantic Tokens）**：在 `:root` 中定义浅色映射，在 `.dark` 中覆写深色映射，如 `--color-background-full`、`--color-text-secondary`。
+3. **Tailwind v4 工具类**：通过 `@theme inline` 重新导出，组件直接书写 `bg-background-secondary-default`、`text-text-primary` 即可自动响应换肤。
+
+<Callout type="tip" title="试试实时切换主题">
+  点击右上角的浅色 / 深色模式切换按钮，下方所有色板卡片都会基于真实 CSS 变量实时更新，直观对比明暗两套视觉映射。
+</Callout>
+
+## 主题强调色阶（Accent Scale）
+
+点击下方任意色块即可复制对应的 Tailwind 强调色类：
+
+<AccentStrip />
+
+## 背景与表面（Surfaces）
+
+点击任意色板即可复制对应的 Tailwind 类名：
+
+<TokenSwatches
+  items={[
+    {
+      name: "画布底色",
+      cssVar: "--color-background-full",
+      utility: "bg-background-full",
+      description: "整页最底层背景（浅色 #FFFFFF / 深色 #121212）",
+    },
+    {
+      name: "主表面（卡片）",
+      cssVar: "--color-background-primary-default",
+      utility: "bg-background-primary-default",
+      description: "内容卡片、按钮、下拉菜单等核心承载面",
+    },
+    {
+      name: "次级表面（侧栏/托盘）",
+      cssVar: "--color-background-secondary-default",
+      utility: "bg-background-secondary-default",
+      description: "悬浮侧边栏、嵌套卡片外框与行内代码底色",
+    },
+    {
+      name: "三级表面（槽位/控件）",
+      cssVar: "--color-background-tertiary-default",
+      utility: "bg-background-tertiary-default",
+      description: "搜索触发槽、标签胶囊与浅填充控件背景",
+    },
+    {
+      name: "文档代码块背景",
+      cssVar: "--color-docs-code-background",
+      utility: "bg-docs-code-background",
+      description: "代码容器专用表面，保持高对比度清晰可读",
+    },
+    {
+      name: "悬停交互面",
+      cssVar: "--color-background-secondary-hover",
+      utility: "bg-background-secondary-hover",
+      description: "导航项、图标按钮与列表行的柔和悬停反馈",
+    },
+  ]}
+/>
+
+## 文本、边框与语义强调色
+
+<TokenSwatches
+  items={[
+    {
+      name: "主文本",
+      cssVar: "--color-text-primary",
+      utility: "text-text-primary",
+      description: "标题、正文重点、选中态与高优先级信息",
+    },
+    {
+      name: "次级文本",
+      cssVar: "--color-text-secondary",
+      utility: "text-text-secondary",
+      description: "长段落正文、导航默认项与卡片描述",
+    },
+    {
+      name: "弱化文本",
+      cssVar: "--color-text-tertiary",
+      utility: "text-text-tertiary",
+      description: "分组标题、辅助说明、面包屑与元信息",
+    },
+    {
+      name: "默认边框",
+      cssVar: "--color-border-button-default",
+      utility: "border-border-button-default",
+      description: "按钮、表格、分割线与卡片的 1px 细腻描边",
+    },
+    {
+      name: "焦点环 / 品牌强调",
+      cssVar: "--color-accent-500",
+      utility: "text-accent-500",
+      description: "交互焦点、链接与品牌主色（可整体换色阶）",
+    },
+    {
+      name: "文件标签前景色",
+      cssVar: "--color-docs-file-chip-foreground",
+      utility: "text-docs-file-chip-foreground",
+      description: "文档代码块顶部文件路径 Chip 的专属强调色",
+    },
+  ]}
+/>
+
+## 品牌主色换肤方式
+
+若要将整套文档或设计系统的品牌主色从默认蓝色改为紫色、翡翠绿或自定义色板，只需在 `styles/docs.css` 覆写 `--color-accent-*` 变量即可：
+
+```css title="styles/docs.css"
+@theme {
+  --color-accent-400: var(--color-indigo-400);
+  --color-accent-500: var(--color-indigo-500);
+  --color-accent-600: var(--color-indigo-600);
+}
+```

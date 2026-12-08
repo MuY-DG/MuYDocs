@@ -1,0 +1,62 @@
+---
+title: 开始使用
+description: 基于 Next.js App Router、Tailwind CSS v4 与 BoardUI 开源设计系统构建的文档框架，兼顾纯技术/产品文档与设计系统规范。
+section: getting-started
+order: 1
+badge: New
+icon: rocket
+---
+
+## 为什么选择这套架构
+
+本框架采用与 `boardui.com` 相同的 **源码掌控（Source-First）** 思路：不依赖黑盒文档主题包，而是直接使用 BoardUI 开源的语义化 Token 与排版体系，在 Next.js App Router 上构建极简、高密度、易于长期演进的文档站点。
+
+<CardGrid cols={2}>
+  <FeatureCard
+    icon="layout"
+    title="BoardUI 视觉体系"
+    description="原汁原味的悬浮圆角侧边栏（rounded-3xl + shadow-sidebar）、三栏阅读比例与柔和托盘卡片层级。"
+    href="/docs/design-system/surfaces-and-guidelines"
+  />
+  <FeatureCard
+    icon="palette"
+    title="语义化设计系统"
+    description="内置 400+ 语义颜色与复合字体 Token，所有色板与组件无需编写 dark: 前缀即可丝滑切换深浅模式。"
+    href="/docs/design-system/colors"
+  />
+  <FeatureCard
+    icon="code"
+    title="纯 MDX 驱动内容"
+    description="在 content/docs 下新增 .mdx 文件即可自动生成静态路由、侧边栏导航、右侧目录与上下页链接。"
+    href="/docs/authoring-mdx"
+  />
+  <FeatureCard
+    icon="spark"
+    title="面向 AI 与工程师"
+    description="内置 ⌘K 瞬时搜索、一键复制页面 Markdown / AI 上下文，以及自动生成的 /llms.txt 全站索引。"
+    href="/docs/product-tech/search-and-ai"
+  />
+</CardGrid>
+
+## 核心特性一览
+
+无论是编写 **SaaS 产品说明、后端架构与 API 文档**，还是沉淀团队内部的 **Design System 规范手册**，你都可以直接开箱使用：
+
+- **零运行时黑盒**：侧边栏、页内目录、搜索框与所有 MDX 组件均为本地 TypeScript + Tailwind v4 源码，随时按业务定制。
+- **1:1 BoardUI 代码高亮与逐行模糊动效**：采用 `prism-react-renderer` + BoardUI 官方配色（荧光青柠 `#7ccf00`、翡翠绿 `#00bc7d`、高亮蓝 `#2b7fff`、命令粉紫 `#fb64b6` / `purple-400`），切换代码标签时配合 `motion` 逐行 18ms 模糊淡入。
+- **设计系统原生积木**：内置实时响应明暗切换的语义色板（`TokenSwatches`）、字体阶梯预览（`TypographyScale`）、表面层级示意图与 `Do / Don't` 规范卡。
+- **View Transitions 圆形扩散换肤**：点击右上角主题按钮时，从点击位置以柔边圆形遮罩平滑切换浅色 / 深色主题。
+
+## 快速体验
+
+在项目根目录启动本地开发服务：
+
+```bash
+pnpm dev
+```
+
+打开浏览器访问 `http://localhost:3000` 即可预览完整文档站。按下 `⌘K`（Windows/Linux 为 `Ctrl+K`）试试全局文档与章节跳转，或点击页面右上角的 **复制页面** 按钮导出当前文档的 Markdown。
+
+<Callout type="tip" title="推荐阅读顺序">
+  如果你刚接手这个仓库，建议依次查看 [安装与目录结构](/docs/installation)、[MDX 编写与内置组件](/docs/authoring-mdx)，再浏览 [颜色与语义 Token](/docs/design-system/colors) 了解如何在自定义页面中正确复用 BoardUI 视觉变量。
+</Callout>

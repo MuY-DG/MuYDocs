@@ -1,0 +1,84 @@
+---
+title: 字体层级与排版
+description: 基于复合字体工具类（Composite Type Utilities）统一字号、行高、字重与字距，消除零散的任意值写法。
+section: design-system
+group: foundations
+order: 2
+icon: font
+---
+
+## 字体家族配置
+
+文档系统搭配两套现代字体，在 `app/layout.tsx` 中通过 `next/font/google` 零布局偏移加载，并在 `styles/docs.css` 中补充中文回退栈：
+
+- **界面与正文（`--font-sans`）**：`Inter`（开启 `opsz` 光学尺寸轴）+ `PingFang SC` / `Hiragino Sans GB` / `Noto Sans SC`。
+- **代码与 Token（`--font-mono`）**：`JetBrains Mono` + 系统等宽字体栈，清晰区分 `0/O` 与 `1/l/I`。
+
+## 复合排版阶梯
+
+BoardUI 在 `styles/typography.css` 中将每一档字号、行高、字距和字重封装为单个语义工具类（例如 `text-title-1-medium`、`text-body-regular`），避免在不同页面出现 `text-sm leading-6 font-medium` 混用漂移。
+
+<TypographyScale
+  items={[
+    {
+      name: "Display 3",
+      utility: "text-display-3-semibold",
+      specs: "40px / 54px · 600",
+      sample: "设计系统规范手册",
+    },
+    {
+      name: "Title 1 · 页面主标题",
+      utility: "text-title-1-medium",
+      specs: "32px / 40px · 500",
+      sample: "颜色与语义 Token 架构",
+    },
+    {
+      name: "Title 2 · 一级章节标题",
+      utility: "text-title-2-medium",
+      specs: "24px / 32px · 500",
+      sample: "构建一致且高可读性的界面语言",
+    },
+    {
+      name: "Title 3 · 品牌与二级标题",
+      utility: "text-title-3-semibold",
+      specs: "18px / 26px · 600",
+      sample: "模块边界与组件组合原则",
+    },
+    {
+      name: "Headline · 页头引导摘要",
+      utility: "text-headline-regular",
+      specs: "16px / 24px · 400",
+      sample: "用一句话概括当前文档的核心背景、适用场景与核心目标。",
+    },
+    {
+      name: "Body · 正文与导航项",
+      utility: "text-body-regular",
+      specs: "14px / 22px · 400",
+      sample: "正文采用 14px 基准字号配合舒展的行高，在单栏 900px 以内保持舒适的扫读节奏。",
+    },
+    {
+      name: "Caption 1 · 辅助标签与分组",
+      utility: "text-caption-1-semibold",
+      specs: "12px / 16px · 600",
+      sample: "快速入门 · DESIGN SYSTEM · VERSION 1.0",
+    },
+  ]}
+/>
+
+## 使用 `cx()` 合并排版类的注意事项
+
+<Callout type="warning" title="为什么必须使用 utils/cx.ts 而不是原生 tailwind-merge">
+  在 Tailwind CSS v4 中，`text-body-medium` 与 `text-text-primary` 都以 `text-` 开头。默认的 `tailwind-merge` 无法自动识别自定义字体阶梯，会把两者当成冲突的颜色类而误删前者。项目中的 `utils/cx.ts` 已通过 `extendTailwindMerge` 完整注册了所有字体工具类，合并类名时请始终使用 `cx()`。
+</Callout>
+
+```tsx title="正确用法示例"
+import { cx } from "@/utils/cx";
+
+export function SectionTitle({ className }: { className?: string }) {
+  return (
+    <h2 className={cx("text-title-2-medium text-text-primary", className)}>
+      章节标题
+    </h2>
+  );
+}
+```

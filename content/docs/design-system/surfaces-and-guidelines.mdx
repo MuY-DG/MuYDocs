@@ -1,0 +1,62 @@
+---
+title: 表面层级与设计原则
+description: 解析 BoardUI 标志性的「托盘嵌套卡片」与悬浮侧边栏几何语言，以及文档界面的 Do / Don't 规范。
+section: design-system
+group: guidelines
+order: 3
+icon: layout
+---
+
+## 四层表面模型
+
+BoardUI 文档界面之所以看起来干净通透而不单调，核心在于**用极轻微的灰度差和同心圆角代替厚重边框与杂乱分割线**：
+
+<SurfaceElevationDemo />
+
+### 同心圆角公式
+
+嵌套容器遵循**外圆角 = 内圆角 + 内边距**的几何关系，确保拐角弧度视觉平行：
+
+<TokenTable
+  columns={["容器组合", "外层圆角 + 内边距", "内层圆角"]}
+  rows={[
+    {
+      token: "特性卡片组（CardGrid）",
+      value: "rounded-[30px] + p-1.5 (6px)",
+      usage: "内层卡片使用 rounded-[24px]（30 - 6 = 24）",
+    },
+    {
+      token: "代码块托盘（CodeBlock）",
+      value: "rounded-2xl (16px) + p-1.5 (6px)",
+      usage: "内层代码卡使用 rounded-xl (12px) 配合 docs-code-surface 柔影",
+    },
+    {
+      token: "悬浮侧边栏（DocsSidebar）",
+      value: "rounded-3xl (24px) + p-3 (12px)",
+      usage: "内部搜索条使用 rounded-full，导航项使用 rounded-lg (8px)",
+    },
+  ]}
+/>
+
+## 阴影与圆角规范
+
+- **常规卡片（`shadow-xs` / `shadow-card`）**：仅用 1px 柔和接触阴影把白色卡片轻轻托离次级灰底，绝不使用高扩散黑影。
+- **悬浮侧栏（`shadow-sidebar`）**：采用三层复合微影（1px 接触 + 12px 柔光 + 极细外轮廓）叠加 `border-border-button-white`，形成精致的实体玻璃卡片感。
+- **浮层弹窗（`shadow-waitlist` / `shadow-lg`）**：仅用于 `⌘K` 搜索弹窗与下拉菜单，建立明确的前后景层次。
+
+## 设计与编写原则（Do / Don't）
+
+<DoDont
+  doItems={[
+    "始终使用语义 Token（如 bg-background-secondary-default、text-text-secondary），让深浅色自动保持最佳对比度。",
+    "用托盘嵌套（CardGrid）和留白组织相关信息，每页正文宽度控制在 900px 内保障阅读节奏。",
+    "所有设计 Token 展示优先使用可交互的实时色板或阶梯组件，避免只贴静态截图。",
+    "为每篇技术文档提供清晰的一句话 description 与可直接复制运行的最小示例。",
+  ]}
+  dontItems={[
+    "不要在组件里混写硬编码色值（如 bg-[#f5f5f5] 或 dark:bg-zinc-900）破坏主题一致性。",
+    "不要给每个小区块都套厚重边框与多重阴影，避免界面产生「方框套方框」的视觉噪音。",
+    "不要在单页堆砌超过 4 级标题嵌套，H2 + H3 两级结构最利于右侧目录快速扫读。",
+    "不要在代码块里放入无法直接复制的提示符前缀（如把 $ 写进可复制文本中）。",
+  ]}
+/>

@@ -1,0 +1,57 @@
+---
+title: 文档引擎架构
+description: 拆解内容加载、服务端 MDX 编译、锚点对齐与静态生成的端到端数据流。
+section: product-tech
+group: architecture
+order: 1
+icon: stack
+---
+
+## 整体数据流
+
+整套文档站围绕「**文件即单一事实来源**（File as Single Source of Truth）」设计。`content/docs/` 中的每一篇 `.mdx` 文件在构建阶段都会一次性派生出五种产物：
+
+1. **静态 HTML 页面**（`/docs/[...slug]`）
+2. **侧边栏树形结构**（`getSidebarTree()`）
+3. **右侧页内目录**（`extractToc()`）
+4. **客户端搜索索引**（`getSearchIndex()`）
+5. **AI 消费接口**（`/llms.txt` 与 `/api/raw/[...slug]`）
+
+```text title="数据流管线"
+content/docs/**/*.mdx
+        │
+        ├──▶ gray-matter 解析 Frontmatter ──▶ 侧边栏树 + 上下页链 + /llms.txt
+        ├──▶ extractToc() + createSlugger() ──▶ 右侧 TableOfContents + 搜索章节
+        └──▶ @mdx-js/mdx (RSC) + Shiki ──▶ 静态预渲染文档页面 (零运行时编译)
+```
+
+## 为什么不在客户端解析 MDX
+
+传统的客户端 Markdown 方案会把 AST 解析器、语法高亮器与语言包全部打进浏览器 Bundle，导致首屏 JS 体积激增与水合闪烁。
+
+本框架在 Next.js React Server Components 中完成全部编译：
+
+```tsx title="lib/mdx.tsx"
+export async function renderMdx(source: string): Promise<ReactNode> {
+  const { default: MDXContent } = await evaluate(source, {
+    ...runtime,
+    remarkPlugins: [remarkGfm],
+    rehypePlugins: [rehypeDocsEnhancements],
+  });
+
+  return <MDXContent components={mdxComponents} />;
+}
+```
+
+客户端仅加载极少量的交互代码（侧边栏折叠、搜索弹窗、复制按钮、TOC 滚动高亮和主题切换），保证页面滚动与路由切换始终轻盈顺滑。
+
+## 中文与英文锚点 1:1 对齐
+
+中文技术文档常见的一个坑是：TOC 提取器生成的 `#id` 与 MDX 渲染器 `rehype-slug` 生成的 `#id` 不一致，导致点击右侧目录无法跳转或高亮错位。
+
+我们在 `lib/slug.ts` 中封装了支持 Unicode 字母/汉字（`\p{L}\p{N}`）且处理重名去重的 `createSlugger()`，并在以下两处共享同一套实现：
+
+- `lib/docs.ts` 中的 `extractToc()`（生成右侧 TOC 列表和搜索章节锚点）
+- `lib/mdx.tsx` 中的 `rehypeDocsEnhancements()`（给编译出的 `<h2>` / `<h3>` 节点写入 `id`）
+
+这保证了无论是纯中文标题、英文 API 名称还是中英混排标题，点击跳转与滚动追踪都不会失步。

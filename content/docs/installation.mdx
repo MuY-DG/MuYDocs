@@ -1,0 +1,103 @@
+---
+title: 安装与目录结构
+description: 了解项目的依赖构成、本地启动步骤以及内容与组件目录的职责划分。
+section: getting-started
+order: 2
+icon: terminal
+---
+
+## 环境要求
+
+开始之前，请确认本地已安装：
+
+- **Node.js** `20.9+`（推荐 LTS 或更高版本）
+- **pnpm** `10+`（也可使用 `npm` / `yarn` / `bun`）
+
+## 启动与构建
+
+<Steps>
+  <Step title="安装依赖">
+    在项目根目录执行依赖安装：
+
+    <CodeTabs
+      items={[
+        { label: "pnpm", lang: "bash", code: "pnpm install" },
+        { label: "npm", lang: "bash", code: "npm install" },
+        { label: "bun", lang: "bash", code: "bun install" },
+      ]}
+    />
+  </Step>
+
+  <Step title="启动本地开发服务器">
+    使用 Next.js 开发服务实时预览 MDX 修改：
+
+    ```bash
+    pnpm dev
+    ```
+  </Step>
+
+  <Step title="类型检查与生产构建">
+    所有文档页面均通过 `generateStaticParams` 静态预渲染，构建前可先校验类型：
+
+    ```bash
+    pnpm typecheck && pnpm build
+    ```
+  </Step>
+</Steps>
+
+## 目录结构
+
+项目采用清晰的分层组织，内容、样式、外壳与 MDX 组件彼此解耦：
+
+```text title="目录结构概览"
+.
+├── app/
+│   ├── layout.tsx                  # 根布局、字体与防闪烁主题脚本
+│   ├── page.tsx                    # 首页重定向至默认文档页
+│   ├── llms.txt/route.ts           # 自动生成全站 AI 索引
+│   ├── api/raw/[...slug]/route.ts  # 原始 Markdown 导出接口
+│   └── docs/
+│       ├── layout.tsx              # 加载导航树与搜索索引并注入 DocsShell
+│       └── [...slug]/page.tsx      # 静态预渲染文档页
+├── components/
+│   ├── base/kbd.tsx                # BoardUI 快捷键胶囊组件
+│   ├── docs/                       # 侧边栏、TOC、搜索弹窗、复制按钮、上下页
+│   └── mdx/                        # 代码块、提示框、卡片组与设计系统专有块
+├── config/
+│   └── site.ts                     # 品牌名、版本、导航分区顺序与分组标签
+├── content/
+│   └── docs/                       # 所有 Markdown / MDX 文档源文件
+├── lib/
+│   ├── docs.ts                     # 文档扫描、排序、TOC、搜索索引与 llms.txt
+│   ├── mdx.tsx                     # 服务端 MDX 编译与锚点增强插件
+│   ├── accent.ts                   # OKLCH 主题强调色阶预设与自定义生成器
+│   └── slug.ts                     # 中英文一致的标题锚点生成器
+└── styles/
+    ├── globals.css                 # 入口样式
+    ├── theme.css                   # BoardUI 官方 MIT 语义化 Token
+    ├── typography.css              # BoardUI 官方 MIT 复合字体阶梯
+    └── docs.css                    # 中文排版栈、代码柔影与文档微调样式
+```
+
+## 新增一篇文档
+
+在 `content/docs/` 下新建任意 `.mdx` 文件并填写 Frontmatter 即可生效，无需手动维护路由表：
+
+```mdx title="content/docs/product-tech/new-guide.mdx"
+---
+title: 新功能接入指南
+description: 在 5 分钟内完成 SDK 初始化与鉴权配置。
+section: product-tech
+group: api
+order: 4
+badge: New
+---
+
+## 第一步
+
+直接开始使用标准 Markdown 与内置 MDX 组件编写内容。
+```
+
+<Callout type="info" title="树形折线分组说明">
+  当文档 Frontmatter 中设置了 `group` 字段时，左侧侧边栏会自动将其归入二级分组，并使用 BoardUI 标志性的弯曲 SVG 树形连接线展示层级关系；不设置 `group` 则直接作为分区顶层条目展示。
+</Callout>
