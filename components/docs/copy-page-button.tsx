@@ -61,6 +61,8 @@ export function CopyPageButton({
   >(null);
   const [isOpen, setIsOpen] = useState(false);
 
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
   const runCopy = (
     action: "page" | "markdown" | "prompt",
     text: string,
@@ -163,7 +165,11 @@ export function CopyPageButton({
 
           <DropdownItem
             onSelect={() => {
-              window.open(`/api/raw/${slugPath}`, "_blank", "noopener,noreferrer");
+              window.open(
+                `${basePath}/api/raw/${slugPath}`,
+                "_blank",
+                "noopener,noreferrer",
+              );
               setIsOpen(false);
             }}
           >
@@ -184,7 +190,11 @@ export function CopyPageButton({
 
           <DropdownItem
             onSelect={() => {
-              window.open("/llms.txt", "_blank", "noopener,noreferrer");
+              window.open(
+                `${basePath}/llms.txt`,
+                "_blank",
+                "noopener,noreferrer",
+              );
               setIsOpen(false);
             }}
           >

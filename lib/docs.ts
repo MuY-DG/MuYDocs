@@ -348,6 +348,7 @@ export function getSearchIndex(): SearchRecord[] {
 }
 
 export function generateLlmsTxt(): string {
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
   const tree = getSidebarTree();
   const all = new Map(loadRawDocs().map((d) => [d.meta.slugPath, d.meta]));
 
@@ -365,14 +366,14 @@ export function generateLlmsTxt(): string {
         const doc = all.get(entry.slugPath);
         if (!doc) continue;
         lines.push(
-          `- [${doc.title}](${doc.href})${doc.description ? `: ${doc.description}` : ""}`,
+          `- [${doc.title}](${basePath}${doc.href})${doc.description ? `: ${doc.description}` : ""}`,
         );
       } else {
         for (const child of entry.items) {
           const doc = all.get(child.slugPath);
           if (!doc) continue;
           lines.push(
-            `- [${entry.label} / ${doc.title}](${doc.href})${doc.description ? `: ${doc.description}` : ""}`,
+            `- [${entry.label} / ${doc.title}](${basePath}${doc.href})${doc.description ? `: ${doc.description}` : ""}`,
           );
         }
       }

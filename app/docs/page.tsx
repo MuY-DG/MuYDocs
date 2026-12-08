@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
 import { siteConfig } from "@/config/site";
+import { StaticRedirect } from "@/components/docs/static-redirect";
 
 export default function DocsIndexPage() {
-  redirect(`/docs/${siteConfig.defaultSlug}`);
+  return <StaticRedirect to={`/docs/${siteConfig.defaultSlug}`} />;
 }

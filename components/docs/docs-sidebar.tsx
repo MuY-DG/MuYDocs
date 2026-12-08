@@ -299,7 +299,7 @@ export function SidebarInner({
   onOpenSearch: () => void;
   onNavigate?: () => void;
 }) {
-  const pathname = usePathname() ?? "";
+  const pathname = (usePathname() ?? "").replace(/\/+$/, "");
   const [filterQuery, setFilterQuery] = useState("");
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [hydrated, setHydrated] = useState(false);

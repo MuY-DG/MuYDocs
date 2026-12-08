@@ -12,7 +12,7 @@ export const siteConfig = {
     "基于 Next.js App Router、Tailwind CSS v4 与 BoardUI 语义化设计系统构建的纯技术/产品与设计系统文档站点。",
   defaultSlug: "getting-started",
   version: "v1.0",
-  githubUrl: "https://github.com/BoardUI/boardui",
+  githubUrl: "https://github.com/MuY-DG/MuYDocs",
   /** Ordered sidebar sections. Any doc whose frontmatter `section` matches is placed here. */
   sections: [
     { id: "getting-started", label: "快速入门" },
